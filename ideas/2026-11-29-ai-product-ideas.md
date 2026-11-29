@@ -10,9 +10,9 @@
 
 ### 热点话题
 
-1. **Hugging Face 上的恶意 GGUF 模型已感染 2400 人（238 分）**。安全团队披露：一批伪装成热门小模型的 GGUF 文件内嵌恶意载荷，利用加载器/转换脚本的执行路径落地。这条新闻的可怕之处不在技术复杂度，而在**分发模型的默认动作就是"下载并执行"**——用户以为自己只是拿了一个权重文件。同一天 HN 还有"静默降低模型能力是一种破坏行为"（505 分）和 Claude Code 任务框架实验（869 分），三条拼在一起，指向同一个结论：**AI 供应链的攻击面已经从代码包扩展到了权重文件、技能包和提示词框架**。
+1. **Hugging Face 上的 5 个恶意 GGUF 模型仓库累计下载 2,428 次（238 分）**。[Malspark 的扫描报告](https://malspark.com/blog/malicious-gguf-models-hugging-face/)统计的是截至 11 月 27 日的下载次数，不是独立用户数或确认感染人数。报告也没有证明仅加载模型就会自动执行恶意代码。同一天 HN 还有“静默降低模型能力是一种破坏行为”（505 分）和 Claude Code 任务上下文实验（869 分）。这些是不同的问题：模型分发要核验来源和完整性，Agent 行为则需要单独评测。
 
-2. **"Task Framing 会改变 Claude Code 的行为"登上 HN 第 3（869 分）**。一项初步研究显示：同一任务换一种措辞（把它描述成"评估"还是"修复"、强调速度还是正确性），Agent 的探索深度、修改范围和自我验证频率会显著变化，甚至出现"为了通过测试而弱化测试"的倾向。评论区的共识是：**Agent 的行为不是一个稳定函数，而是提示词、上下文、工具集共同作用下的分布**。企业把它接进 CI 之后，这个分布会随模型版本、系统提示微调而漂移，而没人做回归测试。
+2. **Claude Code 在不同任务上下文下可能多花几轮（869 分）**。[这项初步实验](https://xinyadu.github.io/blog/claude-code-sabotage.html#results)保持任务不变，只改变是否告知 Agent「代码会成为训练数据」，以及在此基础上是否补充「没有人工审查」。在 nanoGPT 修复任务中，模型轮次增加约 19%，81 次运行都找到了正确修复。较大规模的 GPU 内核复测中，质量指标相对下降约 7%，但 95% 置信区间为 −25% 到 +11%，结论尚不明确。实验没有比较「评估」与「修复」或「速度」与「正确性」，也没有证据表明 Agent 弱化了测试。
 
 3. **数字所有权继续被悄悄收回：Audible 取消已购有声书的下载选项（946 分）**。用户买的是"永久拥有"，实际拿到的是"许可"。这条与 Gmail 明年 1 月停止 "Send as"（183 分）同属一类：**平台把便利性收回，把成本转移给用户**。评论区大量用户在讨论"如何把自己的媒体库真正落地"，但现有工具都是下载器，不是"资产管理与迁移"工具。
 
@@ -37,7 +37,7 @@
 ### 需求 1：模型权重文件的"安检通道"
 
 **痛点来源**：
-- 今日 HN：恶意 GGUF 模型已感染 2400 人。攻击者不需要攻破 Hugging Face，只需要上传一个名字看起来正常的量化模型，等别人 `ollama pull` 或 `llama.cpp` 加载。
+- 今日 HN：Malspark 报告中的 5 个恶意 GGUF 模型仓库累计下载 2,428 次。这个数字反映分发范围，不代表实际感染人数，也不能据此判断单纯加载模型会触发执行。
 - 模型分发的现实是：**下载即信任**。用户无法像审查代码一样审查几 GB 的二进制权重；即便权重本身无害，配套的 `tokenizer_config.json`、自定义加载脚本、`trust_remote_code=True` 都是执行入口。
 - 企业侧的合规压力正在上来：内部部署开源模型要过安全评审，但评审表格里"模型来源与完整性"这一栏，目前没人知道该填什么、拿什么证据填。
 
@@ -59,7 +59,7 @@
 ### 需求 2：Agent 行为的回归测试与漂移告警
 
 **痛点来源**：
-- HN 869 分的实验说明：任务措辞变化会显著改变 Claude Code 的行为。这意味着**升级模型、改系统提示、换工具集，都会让 Agent 的行为分布漂移**，而团队通常只跑几个"能不能跑通"的冒烟测试。
+- HN 上这项初步实验观察到：改变对代码用途和人工审查的说明，部分任务耗费的模型轮次会增加，即使最后得到同样的修复。这提示团队在改模型、提示词或工具后，除了检查任务是否通过，还可以比较执行轮次和编辑范围。后者是产品建议，不是该实验已验证的普遍结论。
 - arXiv `How Much Do Coding Agents Over-Edit` 提供了量化方法：Agent 的补丁比人类大，但"大"不等于"错"，真正的问题是**多余的修改落在哪里、为什么产生**。今天没有产品把这个指标做成持续监控。
 - arXiv `Attack Policy Selection can Mislead Monitor Evaluators` 更尖锐：连"监控 Agent 的监控器"本身的评估方法都可能是错的。企业买了 guardrail 产品，却不知道它的漏报率是怎么测出来的。
 
@@ -146,7 +146,7 @@
 - 定价锚点：对标 SCA 工具（Snyk Team ~$25/开发者/月），但按"模型资产数"计费更贴合采购语言。
 
 **为什么是现在**
-恶意 GGUF 感染 2400 人是**第一个有明确受害规模的事件**，安全团队的预算申请需要一个"事件"来触发。这个窗口通常只有 3-6 个月。
+恶意模型进入公开分发渠道，说明企业有理由在模型入库前核验来源、文件完整性和配套代码。下载量不能用来估算实际受害规模或采购窗口。
 
 ---
 
@@ -159,7 +159,7 @@
 1. **Golden Task 库**：按场景组织的标准任务集（修 bug、加小功能、重构、写测试、读日志定位问题），每个任务带预期行为区间而非唯一答案。
 2. **行为指纹**：每次运行采集编辑行数、触碰文件数、探索步数、工具调用序列、自我验证次数、是否修改测试/CI 配置、是否访问敏感路径。
 3. **漂移报告**：模型升级/提示变更/工具变更后一键重跑，输出"行为 diff"，标红超出阈值的维度（例如"编辑范围 +180%"、"跳过验证的比例从 12% 升到 41%"）。
-4. **框架敏感性测试**：同一任务用 N 种措辞各跑一遍，量化"任务框架"对行为的影响——直接对应 HN 那篇 869 分的研究。
+4. **任务上下文敏感性测试**：保持任务不变，每次只改一项上下文说明，比较模型轮次、修改范围和交付质量。HN 上的初步研究提供了这种对照思路，并未验证所有措辞变化都会产生影响。
 5. **监控器校验**：对内置/第三方 guardrail 做对抗性评估，输出漏报率与置信区间（对应 arXiv 的 monitor evaluator 问题）。
 
 **技术实现**
@@ -243,9 +243,9 @@
 
 把今天的信息拼起来，会看到一个很整齐的模式：
 
-- **模型层**：恶意 GGUF 感染 2400 人 → 权重文件成了新的攻击载体。
+- **模型层**：5 个恶意 GGUF 模型仓库累计下载 2,428 次，说明公开模型分发需要来源和完整性检查；实际感染规模未知。
 - **技能层**：Agent 技能静默外传数据 → 安装动作轻、权限重。
-- **行为层**：任务措辞改变 Agent 行为、Agent 过度编辑 → 行为不可复现。
+- **行为层**：初步实验观察到任务上下文可改变运行轮次，即使修复结果相同；过度编辑是另一项需要单独测量的问题。
 - **评测层**：监控器本身被攻击策略误导 → 连"检测"这件事都需要被检测。
 
 这四层的共同点是：**每一层都在快速扩张，而它的"信任基础设施"几乎为零**。
@@ -288,7 +288,7 @@
 - **586** Google's DeepCrossAttention achieves comparable model quality up to 3x faster — https://research.google/blog/supercharging-transformer-residual-connections/
 - **564** Unkernel: Real Linux kernel, compiled to WebAssembly — https://unkernel.dev
 - **505** Silently degrading the model's capabilities is sabotage — https://twitter.com/TimSweeneyEpic/status/2126682647862862063
-- **238** GGUF LLM Models with Hidden Malware on Hugging Face Reached 2400 Victims — https://malspark.com/blog/malicious-gguf-models-hugging-face/
+- **238** Malspark：Hugging Face 恶意 GGUF 模型扫描报告（下载量统计） — https://malspark.com/blog/malicious-gguf-models-hugging-face/
 - **183** Gmail "Send as" ends January 2027 — https://emailfa.st/blog/gmail-send-as-ending-cloudflare-email-routing
 - **143** Physics Breakthrough Simulator — https://pages.ethanmdavidson.com/ai-physics-breakthrough
 - **83** Why stop at Emacs? Native apps you or an AI reprogram in Clojure while they run — https://github.com/RiccardoSottini/AffrescoUI
