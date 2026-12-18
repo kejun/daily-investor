@@ -2,7 +2,7 @@
 
 > **生成时间**: 2026 年 12 月 19 日 7:00 AM (Asia/Shanghai)
 > **数据来源**: Hacker News (Algolia front_page API)、arXiv CS.AI (export API)、Hugging Face Blog、MIT Technology Review RSS
-> **备注**: 今日信源可用（HN 首页 22 条、arXiv 最新 35 篇、HF 博客 11 条、MIT TR 10 条）。今日主线：**"算得出来"和"信得过"之间的那条缝，今天同时从四个方向裂开。** HN 榜首是 *Long Live Anna's Archive*（1080 分）加上 *Anna's Archive Torrent Swarm Triage*（742 分）——一个被判死刑的资料库，靠几千个陌生人的硬盘活了下来；第 3 名 *Gemini Helium*（540 分）、第 6 名 *GPT-Live-1.2 with full-duplex video*（364 分）继续推能力上限；但第 4 名是 Anthropic 自己开源的 *Rattle*（499 分），第 5 名是 *Lies, Damned Lies, and AI Benchmarks*（449 分）。同一页还躺着 *Digitax 被黑却瞒了 850 万人*（287 分）、*Redis 确认 GitHub 签名密钥泄漏*（103 分）、*Contabo 被攻陷*（300 分）、*CockroachDB 新版闭源*（119 分）。**一边在制造更快的智能，一边把"证明它没坏"的证据烧掉。**
+> **备注**: 今日信源可用（HN 首页 22 条、arXiv 最新 35 篇、HF 博客 11 条、MIT TR 10 条）。今日主线：**"算得出来"和"信得过"之间的那条缝，今天同时从四个方向裂开。** HN 榜首是 *Long Live Anna's Archive*（1080 分）加上 *Anna's Archive Torrent Swarm Triage*（742 分）——一个被判死刑的资料库，靠几千个陌生人的硬盘活了下来；第 3 名 *Gemini Helium*（540 分）、第 6 名 *GPT-Live-1.2 with full-duplex video*（364 分）继续推能力上限；但第 4 名是 Anthropic 自己开源的 *Rattle*（499 分），第 5 名是 *Lies, Damned Lies, and AI Benchmarks*（449 分）。同一页还躺着 英国税务部门被黑但瞒了 850 万人（287 分）、*Redis 确认 GitHub 签名密钥泄漏*（103 分）、*Contabo 被攻陷*（300 分）、*CockroachDB 新版闭源*（119 分）。**一边在制造更快的智能，一边把"证明它没坏"的证据烧掉。**
 
 ---
 
